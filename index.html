@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Pasien - Imperium Dental Lab</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Import Font */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        /* Variabel Warna LAMA (untuk form login/pasien) */
+        :root {
+            --bg-color: #0c1021; 
+            --form-bg: #191f3a;
+            --text-color: #f0f0f0;
+            --gold-color: #D4AF37; 
+            --gold-hover: #E5C100;
+            --border-color: #33395c;
+            --success-color: #4CAF50;
+            --btn-green-bg: #28a745; 
+            --btn-green-hover: #218838;
+            --error-color: #dc3545; 
+        }
+
+        /* Reset dan Pengaturan Dasar LAMA */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Body LAMA (hanya untuk fallback, akan ditimpa) */
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Kontainer Halaman LAMA (untuk login/form) */
+        .page-container {
+            display: none; 
+            width: 100%;
+            min-height: 100vh;
+            padding: 2rem;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--text-color); /* Memastikan teks di halaman lama tetap putih */
+        }
+        .page-container.active {
+            display: flex; 
+        }
+        
+        /* [MODIFIKASI] Page container untuk admin dash baru (agar full screen) */
+        .page-container#admin-dashboard-mockup {
+            padding: 0;
+            justify-content: flex-start;
+            align-items: flex-start;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden; /* Mencegah double scrollbar */
+            color: white; /* Teks default untuk admin dash */
+        }
+
+        /* Kotak Formulir LAMA (untuk login/form) */
+        .form-box {
+            background-color: var(--form-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            z-index: 10;
+            border: 1px solid var(--border-color);
+        }
+        .form-box h2 { color: var(--gold-color); text-align: center; margin-bottom: 0.5rem; }
+        .form-box p { text-align: center; margin-bottom: 2rem; font-size: 0.95rem; opacity: 0.8; }
+        .app-title-login { 
+            color: var(--gold-color); text-align: center; margin: 0 auto 1.5rem auto; 
+            font-size: 2rem; font-weight: 700; line-height: 1.2; text-transform: uppercase;
+        }
+        .app-title-login span {
+            display: block; font-size: 1.2rem; font-weight: 500;
+            opacity: 0.8; margin-top: 0.25rem;
+        }
+        .input-group { margin-bottom: 1.25rem; }
+        .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; }
+        .input-group input[type="text"],
+        .input-group input[type="tel"],
+        .input-group input[type="date"],
+        .input-group input[type="time"],
+        .input-group input[type="password"],
+        .input-group select,
+        .input-group textarea {
+            width: 100%; padding: 0.75rem 1rem; background-color: var(--bg-color);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            color: var(--text-color); font-size: 1rem;
+        }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none; border-color: var(--gold-color); box-shadow: 0 0 5px var(--gold-color);
+        }
+        .input-group input[readonly] { background-color: #2a3150; cursor: not-allowed; }
+        .input-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .input-row .input-group { width: 100%; flex: 1 1 200px; }
+        .btn {
+            display: block; width: 100%; padding: 0.85rem 1rem;
+            background-color: var(--gold-color); color: var(--bg-color);
+            border: none; border-radius: 8px; font-size: 1.1rem;
+            font-weight: 600; cursor: pointer; text-align: center;
+            transition: background-color 0.3s ease; text-decoration: none;
+        }
+        .btn:hover { background-color: var(--gold-hover); }
+        .btn-secondary {
+            background-color: transparent; border: 2px solid var(--gold-color);
+            color: var(--gold-color); width: auto; padding: 0.5rem 1rem; font-size: 0.9rem;
+        }
+        .btn-secondary:hover { background-color: var(--gold-color); color: var(--bg-color); }
+        .btn-green { background-color: var(--btn-green-bg); color: var(--text-color); }
+        .btn-green:hover { background-color: var(--btn-green-hover); }
+        .btn-verify {
+            padding: 0.3rem 0.6rem; font-size: 0.8rem; font-weight: 600;
+            background-color: var(--gold-color); color: var(--bg-color);
+            border: none; border-radius: 5px; cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-verify:hover { background-color: var(--gold-hover); }
+        .app-header {
+            width: 100%; max-width: 900px; display: flex;
+            justify-content: space-between; align-items: center;
+            padding: 0.5rem 0; margin-bottom: 1rem; z-index: 10;
+        }
+        .app-header .header-title {
+            color: var(--gold-color); font-size: 1.5rem; font-weight: 600;
+            line-height: 1.2; text-transform: uppercase;
+        }
+        .app-header .header-title span {
+            display: block; font-size: 0.9rem; font-weight: 400; opacity: 0.8;
+        }
+        .main-form { max-width: 900px; }
+        .main-form h3 {
+            color: var(--gold-color); border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem; margin: 1.5rem 0 1rem 0;
+        }
+        .checkbox-group { display: flex; align-items: center; margin-top: 1.5rem; }
+        .checkbox-group input { width: auto; margin-right: 0.75rem; }
+        .checkbox-group label { margin-bottom: 0; font-size: 0.85rem; opacity: 0.8; }
+        .admin-login-note, .back-link {
+            font-size: 0.8rem !important; text-align: center;
+            margin-top: 1.5rem; margin-bottom: 0 !important;
+        }
+        .admin-login-note a, .back-link a {
+            color: var(--gold-color); text-decoration: none;
+            font-weight: 600; cursor: pointer;
+        }
+        #admin-error-msg {
+            color: var(--error-color); text-align: center;
+            font-size: 0.9rem; display: none; margin-bottom: 1.5rem;
+        }
+        .modal-container {
+            display: none; position: fixed; z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background-color: var(--form-bg); margin: 5% auto;
+            padding: 2.5rem; border: 1px solid var(--border-color);
+            width: 90%; max-width: 800px; border-radius: 12px;
+            position: relative; max-height: 80vh; overflow-y: auto;
+        }
+        .modal-close {
+            color: #aaa; position: absolute; top: 1rem; right: 1.5rem;
+            font-size: 2rem; font-weight: bold; cursor: pointer;
+        }
+        .modal-close:hover { color: var(--text-color); }
+        .modal-content h2 { color: var(--gold-color); margin-bottom: 0.5rem; }
+        .modal-content p { text-align: left; margin-bottom: 0.25rem; }
+        .price-list { margin-top: 2rem; }
+        .service-category { margin-bottom: 1.5rem; }
+        .service-category h3 {
+            color: var(--gold-color); border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem; margin-bottom: 1rem;
+        }
+        .service-category ul { list-style: none; padding-left: 0; }
+        .service-category li {
+            display: flex; justify-content: space-between;
+            padding: 0.75rem 0.5rem; border-bottom: 1px dashed var(--border-color);
+            font-size: 0.95rem;
+        }
+        .service-category li:last-child { border-bottom: none; }
+        .service-category li span:first-child { font-weight: 500; }
+        .service-category li span:last-child { font-weight: 600; color: #f0f0f0; }
+
+        
+        /* === [BARU] CSS dari dataaa.txt untuk Admin Dashboard === */
+        
+        /* Latar Belakang Bintang Kelap-Kelip (Warna Malam Hari) */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            overflow: hidden;
+            z-index: 1; /* Di belakang semua konten */
+        }
+        .star {
+            position: absolute;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: twinkle 4s infinite alternate; /* Animasi kelap-kelip */
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.6);
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.5; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* [BARU] Animasi Naga Bergerak */
+        .dragon-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 2; /* Di atas bintang */
+            pointer-events: none;
+        }
+        .dragon {
+            position: absolute;
+            top: 10%;
+            left: -200px; /* Mulai dari luar layar */
+            width: 150px;
+            height: 100px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M 10 50 Q 50 10, 90 50 T 170 50 M 90 50 Q 100 80, 110 50 M 10 50 L 0 45 L 0 55 Z' fill='none' stroke='rgba(0,0,0,0.5)' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-size: contain;
+            opacity: 0.2;
+            filter: blur(3px);
+            animation: fly 60s linear infinite;
+        }
+        
+        @keyframes fly {
+            0% {
+                transform: translateX(0) translateY(0) scale(0.8);
+                opacity: 0.1;
+            }
+            50% {
+                transform: translateX(calc(100vw + 200px)) translateY(50px) scale(1.2);
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateX(calc(100vw + 400px)) translateY(-50px) scale(0.8);
+                opacity: 0.1;
+            }
+        }
+
+
+        /* Styling Glassmorphism (dari dataaa.txt) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05); /* Lebih gelap agar kontras */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 5; /* Di atas background */
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            color: var(--text-color); /* Pastikan teks putih */
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        /* [MODIFIKASI] Menyesuaikan tabel admin agar sesuai tema baru */
+        .admin-table-container { 
+            overflow-x: auto; 
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem; /* 16px */
+            padding: 1.5rem; /* p-6 */
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 0.75rem 1rem; /* p-3 */
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-color); /* Pastikan teks putih */
+        }
+        .admin-table th {
+            color: var(--gold-color); /* Warna emas untuk header */
+            font-weight: 600;
+        }
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Styling Grafik Admin Baru */
+        .chart-container-new {
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1.5rem; /* p-6 */
+            border-radius: 1rem; /* rounded-2xl */
+            height: 400px; /* Sesuaikan tinggi */
+        }
+        
+        /* [AKTIF] CSS KHUSUS UNTUK PRINT */
+        @media print {
+            body { background: #ffffff !important; }
+            body > *:not(#admin-dashboard-mockup) { display: none !important; }
+            #admin-dashboard-mockup, .admin-dashboard-content, .page-container#admin-dashboard-mockup {
+                display: block !important; width: 100% !important; max-width: 100% !important;
+                padding: 0 !important; margin: 0 !important;
+                box-shadow: none !important; border: none !important;
+            }
+            body, .admin-dashboard-content, .stat-card, .chart-container-new, .admin-table-container, .glass-card, main, .admin-table {
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+            h1, h2, h3, h4, .stat-value, .stat-value-profit, .admin-table th, p {
+                color: #000000 !important;
+            }
+            /* Sembunyikan elemen non-laporan */
+            .admin-subtitle, aside, .admin-actions-container, .admin-table th:last-child, .admin-table td:last-child, header {
+                display: none !important;
+            }
+            .admin-table, .admin-table th, .admin-table td {
+                border: 1px solid #666 !important;
+            }
+            .admin-table th {
+                background-color: #eee !important;
+            }
+            .stat-card, .chart-container-new, .admin-table-container {
+                page-break-inside: avoid !important;
+            }
+            .admin-stats-grid, .grid, .admin-table-container {
+                margin-bottom: 20px !important;
+            }
+        }
+    </style>
+
+</head>
+<body class="h-full font-sans text-white">
+
+    <div class="stars-bg" id="starsContainer"></div>
+    <div class="dragon-container"><div class="dragon"></div></div>
+
+    <div id="login-container" class="page-container active">
+        <div class="form-box">
+            <h2 class="app-title-login">IMPERIUM <br><span>DENTAL LAB</span></h2>
+            <p>Silakan masuk untuk mengisi formulir pasien.</p>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="phone">Nomor HP</label>
+                    <input type="tel" id="phone" name="phone" placeholder="Contoh: 08123456789" required>
+                </div>
+                <button type="submit" class="btn">Masuk / Daftar</button>
+            </form>
+            <p class="admin-login-note">
+                Khusus Admin? <a id="show-admin-login-btn">Login di sini</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="form-container" class="page-container">
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="header-title">IMPERIUM <span>DENTAL LAB</span></h1>
+            </div>
+            <button id="show-services-btn" class="btn btn-secondary">Daftar Pelayanan</button>
+        </header>
+
+        <div class="form-box main-form">
+            <h2>Formulir Pendaftaran & Janji Temu</h2>
+            <p>Harap isi data berikut dengan lengkap dan benar.</p>
+            
+            <form id="patient-form">
+                <h3>Data Diri Pasien</h3>
+                <div class="input-group">
+                    <label for="full-name">Nama Lengkap</label>
+                    <input type="text" id="full-name" name="full-name" required>
+                </div>
+                <div class="input-group">
+                    <label for="phone-display">Nomor HP</label>
+                    <input type="tel" id="phone-display" name="phone-display" readonly>
+                </div>
+                <div class="input-group">
+                    <label for="nik">NIK (Nomor KTP)</label>
+                    <input type="text" id="nik" name="nik" required>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="dob">Tanggal Lahir</label>
+                        <input type="date" id="dob" name="dob" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Jenis Kelamin</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Pilih...</option>
+                            <option value="pria">Pria</option>
+                            <option value="wanita">Wanita</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="address">Alamat Lengkap (Sesuai KTP)</label>
+                    <textarea id="address" name="address" rows="3" required></textarea>
+                </div>
+
+                <h3>Riwayat Kesehatan & Keluhan</h3>
+                <div class="input-group">
+                    <label for="allergies">Alergi (Obat atau Makanan)</label>
+                    <input type="text" id="allergies" name="allergies" placeholder="Kosongkan jika tidak ada">
+                </div>
+                <div class="input-group">
+                    <label for="main-complaint">Keluhan Utama Saat Ini</label>
+                    <textarea id="main-complaint" name="main-complaint" rows="3" required></textarea>
+                </div>
+                
+                <h3>Pendaftaran Janji Temu</h3>
+                <div class="input-group">
+                    <label for="service-select">Jenis Pelayanan yang Diinginkan</label>
+                    <select id="service-select" name="service-select" required>
+                        <option value="">Pilih Jenis Layanan...</option>
+                        <optgroup label="Gigi Palsu Akrilik">
+                            <option value="Akrilik Plat+1gg_150000">Akrilik: Plat + 1 gg (Rp. 150.000)</option>
+                            <option value="Akrilik Next_75000">Akrilik: & next (Rp. 75.000)</option>
+                            <option value="Akrilik 2gg_225000">Akrilik: 2 gg (Rp. 225.000)</option>
+                            <option value="Akrilik 3gg_300000">Akrilik: 3 gg (Rp. 300.000)</option>
+                            <option value="Akrilik 4gg_375000">Akrilik: 4 gg (Rp. 375.000)</option>
+                            <option value="Akrilik 5gg_450000">Akrilik: 5 gg (Rp. 450.000)</option>
+                            <option value="Akrilik 6gg_525000">Akrilik: 6 gg (Rp. 525.000)</option>
+                            <option value="Akrilik 7gg_600000">Akrilik: 7 gg (Rp. 600.000)</option>
+                            <option value="Akrilik 8gg_675000">Akrilik: 8 gg (Rp. 675.000)</option>
+                            <option value="Akrilik 9gg_750000">Akrilik: 9 gg (Rp. 750.000)</option>
+                            <option value="Akrilik 10gg_825000">Akrilik: 10 gg (Rp. 825.000)</option>
+                            <option value="Akrilik Full RA/RB_950000">Akrilik: Full RA/RB (Rp. 950.000)</option>
+                            <option value="Akrilik Full Set_1900000">Akrilik: Full RA & RB comp (Rp. 1.900.000)</option>
+                        </optgroup>
+                        <optgroup label="Gigi Palsu Thermosen">
+                            <option value="Thermosen Sadel 1-2gg_550000">Thermosen: Sadel 1-2 gg (Rp. 550.000)</option>
+                            <option value="Thermosen Bilateral 1-3gg_750000">Thermosen: Bilateral 1-3 gg (Rp. 750.000)</option>
+                            <option value="Thermosen 4-7gg_1000000">Thermosen: 4-7 gg (Rp. 1.000.000)</option>
+                            <option value="Thermosen Full RA/RB_1850000">Thermosen: Full RA/RB (Rp. 1.850.000)</option>
+                            <option value="Thermosen Full Set_3000000">Thermosen: Full RA & RB comp (Rp. 3.000.000)</option>
+                        </optgroup>
+                        <optgroup label="Gigi Palsu Valpast">
+                            <option value="Valpast Sadel 1-2gg_490000">Valpast: Sadel 1-2 gg (Rp. 490.000)</option>
+                            <option value="Valpast Bilateral 1-3gg_590000">Valpast: Bilateral 1-3 gg (Rp. 590.000)</option>
+                            <option value="Valpast 4-7gg_880000">Valpast: 4-7 gg (Rp. 880.000)</option>
+                        </optgroup>
+                        <optgroup label="Scaling (Pembersihan)">
+                            <option value="Scaling Mahasiswa/Siswa_50000">Scaling Mahasiswa/Siswa (Rp. 50.000)</option>
+                            <option value="Scaling Umum_200000">Scaling Umum (Rp. 200.000)</option>
+                        </optgroup>
+                        <optgroup label="Lain-lain">
+                            <option value="Repair_100000">Repair (Mulai Rp. 100.000)</option>
+                            <option value="Relaining_350000">Relaining (Rp. 350.000)</option>
+                            <option value="Rebasing_600000">Rebasing (Rp. 600.000)</option>
+                            <option value="Retainer_400000">Retainer Busur Labial (Rp. 400.000)</option>
+                            <option value="Konsultasi_0">Konsultasi / Pemeriksaan Saja (Gratis)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="visit-date">Tanggal Kunjungan</label>
+                        <input type="date" id="visit-date" name="visit-date" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="visit-time">Waktu Kunjungan</label>
+                        <input type="time" id="visit-time" name="visit-time" required>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="location-select">Tempat Pelayanan</label>
+                    <select id="location-select" name="location-select" required>
+                        <option value="Baubau">Imperium Dental Lab - JL. Bhakti Abri, BTN Asriwijaya Blok A, Kota Baubau</option>
+                    </select>
+                </div>
+
+                <div class="input-group checkbox-group">
+                    <input type="checkbox" id="consent" name="consent" required>
+                    <label for="consent">Saya menyatakan bahwa data yang saya isi adalah benar dan saya menyetujui untuk dilakukan pemeriksaan dan perawatan di Imperium Dental Lab.</label>
+                </div>
+
+                <button type="submit" class="btn">Kirim Data & Buat Janji Temu</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="services-modal" class="modal-container">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Daftar Harga Imperium Dental Lab</h2>
+            <p>Alamat: JL. Bhakti Abri, BTN Asriwijaya Blok A, Kota Baubau</p>
+            <p>Kontak: 082271543811</p>
+            
+            <div class="price-list">
+                <div class="service-category">
+                    <h3>Akrilik Denture</h3>
+                    <ul>
+                        <li><span>Plat + 1 gg</span><span>Rp. 150.000</span></li>
+                        <li><span>& next</span><span>Rp. 75.000</span></li>
+                        <li><span>2 gg</span><span>Rp. 225.000</span></li>
+                        <li><span>3 gg</span><span>Rp. 300.000</span></li>
+                        <li><span>4 gg</span><span>Rp. 375.000</span></li>
+                        <li><span>5 gg</span><span>Rp. 450.000</span></li>
+                        <li><span>6 gg</span><span>Rp. 525.000</span></li>
+                        <li><span>7 gg</span><span>Rp. 600.000</span></li>
+                        <li><span>8 gg</span><span>Rp. 675.000</span></li>
+                        <li><span>9 gg</span><span>Rp. 750.000</span></li>
+                        <li><span>10 gg</span><span>Rp. 825.000</span></li>
+                        <li><span>Full RA/RB</span><span>Rp. 950.000</span></li>
+                        <li><span>Full RA & RB comp</span><span>Rp. 1.900.000</span></li>
+                    </ul>
+                </div>
+                 <div class="service-category">
+                    <h3>Thermosen</h3>
+                    <ul>
+                        <li><span>Sadel 1-2 gg</span><span>Rp. 550.000</span></li>
+                        <li><span>Bilateral 1-3 gg</span><span>Rp. 750.000</span></li>
+                        <li><span>4-7 gg</span><span>Rp. 1.000.000</span></li>
+                        <li><span>Full RA/RB</span><span>Rp. 1.850.000</span></li>
+                        <li><span>Full RA & RB comp</span><span>Rp. 3.000.000</span></li>
+                    </ul>
+                </div>
+                 <div class="service-category">
+                    <h3>Valpast</h3>
+                    <ul>
+                        <li><span>Sadel 1-2 gg</span><span>Rp. 490.000</span></li>
+                        <li><span>Bilateral 1-3 gg</span><span>Rp. 590.000</span></li>
+                        <li><span>4-7 gg</span><span>Rp. 880.000</span></li>
+                    </ul>
+                </div>
+                <div class="service-category">
+                    <h3>Scaling (Pembersihan Karang Gigi)</h3>
+                    <ul>
+                        <li><span>Scaling Mahasiswa/Siswa</span><span>Rp. 50.000</span></li>
+                        <li><span>Scaling Umum</span><span>Rp. 200.000</span></li>
+                    </ul>
+                </div>
+                <div class="service-category">
+                    <h3>Perawatan Lain</h3>
+                    <ul>
+                        <li><span>Repair</span><span>Rp. 100-250rb</span></li>
+                        <li><span>Relaining</span><span>Rp. 350.000</span></li>
+                        <li><span>Rebasing</span><span>Rp. 600.000</span></li>
+                        <li><span>Retainer Busur Labial</span><span>Rp. 400.000</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="admin-login-container" class="page-container">
+        <div class="form-box">
+            <h2 class="app-title-login">ADMIN LOGIN<br><span>IMPERIUM DENTAL LAB</span></h2>
+            <p>Silakan masukkan kredensial Admin.</p>
+            
+            <p id="admin-error-msg">Username atau Password salah!</p>
+            
+            <form id="admin-login-form">
+                <div class="input-group">
+                    <label for="admin-username">Username Admin</label>
+                    <input type="text" id="admin-username" required>
+                </div>
+                <div class="input-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" required>
+                </div>
+                <button type="submit" class="btn btn-green">Login Admin</button>
+            </form>
+            <p class="back-link">
+                Bukan Admin? <a id="back-to-patient-login">Kembali ke Login Pasien</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="admin-dashboard-mockup" class="page-container" style="color: white;">
+        
+        <div class="flex h-full w-full">
+            <aside class="w-64 glass-card rounded-r-2xl p-6 m-4 ml-0 flex flex-col z-10">
+                <div class="flex items-center mb-8">
+                     <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center mr-3"><span class="text-purple-900 font-bold text-xl">🦷</span>
+                     </div>
+                     <div>
+                      <h1 class="text-xl font-bold" id="companyName">Imperium Dentallab</h1>
+                      <p class="text-sm text-gray-300">Admin Panel</p>
+                     </div>
+                </div>
+                <nav class="space-y-2">
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-white"> <span class="mr-3">📊</span> <span>Dashboard</span> </a>
+                    
+                    <a href="#" id="print-report-btn" class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:text-white"> <span class="mr-3">🖨️</span> <span>Cetak Laporan</span> </a>
+                </nav>
+                <nav class="mt-auto">
+                    <a href="#" id="admin-logout-btn" class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:text-white"> <span class="mr-3">🚪</span> <span>Logout</span> </a>
+                </nav>
+            </aside>
+        
+            <main class="flex-1 p-6 overflow-auto h-full z-10">
+                <header class="glass-card rounded-2xl p-6 mb-6">
+                 <div class="flex justify-between items-center">
+                  <div>
+                   <h2 class="text-3xl font-bold mb-2" id="welcomeMessage">Welcome back, Muhammad Al Hidayah A ✨</h2>
+                   <p class="text-gray-300" id="admin-subtitle">Data  Database Pasien</p>
+                  </div>
+                 </div>
+                </header>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                     <div class="stat-card rounded-2xl p-6">
+                      <div class="flex items-center justify-between mb-4">
+                       <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center"><span class="text-white text-xl">💰</span></div>
+                      </div>
+                      <h3 class="text-2xl font-bold mb-1" id="stat-revenue-value">Rp 0</h3>
+                      <p class="text-gray-300 text-sm" id="revenueLabel">Total Pendapatan </p>
+                     </div>
+                     <div class="stat-card rounded-2xl p-6">
+                      <div class="flex items-center justify-between mb-4">
+                       <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg flex items-center justify-center"><span class="text-white text-xl">📋</span></div>
+                      </div>
+                      <h3 class="text-2xl font-bold mb-1" id="stat-orders-value">0</h3>
+                      <p class="text-gray-300 text-sm" id="ordersLabel">Total Janji Temu </p>
+                     </div>
+                     <div class="stat-card rounded-2xl p-6">
+                      <div class="flex items-center justify-between mb-4">
+                       <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center"><span class="text-white text-xl">📅</span></div>
+                      </div>
+                      <h3 class="text-2xl font-bold mb-1" id="stat-patients-value">0</h3>
+                      <p class="text-gray-300 text-sm" id="patientsLabel">Janji Temu Hari Ini </p>
+                     </div>
+                     <div class="stat-card rounded-2xl p-6">
+                      <div class="flex items-center justify-between mb-4">
+                       <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg flex items-center justify-center"><span class="text-white text-xl">👥</span></div>
+                      </div>
+                      <h3 class="text-2xl font-bold mb-1" id="stat-satisfaction-value">0</h3>
+                      <p class="text-gray-300 text-sm" id="satisfactionLabel">Total Pasien Unik </p>
+                     </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                     <div class="glass-card rounded-2xl p-6">
+                      <h3 class="text-xl font-bold mb-4">Statistik Kunjungan </h3>
+                      <div class="chart-container-new">
+                       <canvas id="patient-chart"></canvas> 
+                      </div>
+                     </div>
+                     <div class="glass-card rounded-2xl p-6">
+                      <h3 class="text-xl font-bold mb-4">Grafik Pendapatan </h3>
+                      <div class="chart-container-new">
+                        <canvas id="revenue-chart"></canvas>
+                      </div>
+                     </div>
+                </div>
+                
+                <div class="admin-table-container glass-card rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Database Pasien </h3>
+                    <div class="table-admin-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Pasien</th>
+                                    <th>No. HP</th>
+                                    <th>Tgl Janji Temu</th>
+                                    <th>Layanan</th>
+                                    <th>Harga</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="db-pasien-tbody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: #9ca3af;">Belum ada data pasien...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+        
+            const DB_KEY = 'imperiumDbPasien_v3'; // Kunci database di browser
+
+            // --- Ambil Elemen ---
+            const loginContainer = document.getElementById('login-container');
+            const formContainer = document.getElementById('form-container');
+            const adminLoginContainer = document.getElementById('admin-login-container'); 
+            const adminMockupContainer = document.getElementById('admin-dashboard-mockup'); 
+            
+            const loginForm = document.getElementById('login-form');
+            const patientForm = document.getElementById('patient-form');
+            const adminLoginForm = document.getElementById('admin-login-form'); 
+            
+            const usernameInput = document.getElementById('username');
+            const phoneInput = document.getElementById('phone');
+            const adminUsernameInput = document.getElementById('admin-username'); 
+            const adminPasswordInput = document.getElementById('admin-password'); 
+            
+            const fullNameDisplay = document.getElementById('full-name');
+            const phoneDisplay = document.getElementById('phone-display');
+            const adminErrorMsg = document.getElementById('admin-error-msg'); 
+
+            const modal = document.getElementById('services-modal');
+            const showServicesBtn = document.getElementById('show-services-btn');
+            const closeModalBtn = document.querySelector('.modal-close');
+            
+            const showAdminLoginBtn = document.getElementById('show-admin-login-btn'); 
+            const adminLogoutBtn = document.getElementById('admin-logout-btn'); 
+            const backToPatientLoginBtn = document.getElementById('back-to-patient-login'); 
+            const printReportBtn = document.getElementById('print-report-btn'); 
+            const tableBody = document.getElementById('db-pasien-tbody');
+
+            // --- Variabel Global untuk Grafik ---
+            let patientChartInstance = null;
+            let revenueChartInstance = null;
+
+            // --- Fungsi Pindah Halaman ---
+            function showPage(pageToShow) {
+                [loginContainer, formContainer, adminLoginContainer, adminMockupContainer].forEach(page => {
+                    page.classList.remove('active');
+                });
+                pageToShow.classList.add('active');
+            }
+            
+            // --- Fungsi Database (localStorage) ---
+            function getDb() {
+                return JSON.parse(localStorage.getItem(DB_KEY)) || [];
+            }
+            
+            function saveDb(db) {
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+            }
+            
+            // [REAL] Fungsi tambah Janji Temu
+            function addAppointment(appointmentData) {
+                const db = getDb();
+                db.push(appointmentData);
+                saveDb(db);
+            }
+            
+            // [REAL & AKTIF] Fungsi Verifikasi Janji Temu
+            function verifyAppointment(appointmentId) {
+                const db = getDb();
+                const index = db.findIndex(appt => appt.id === appointmentId);
+                if (index > -1) {
+                    db[index].status = "verified";
+                    saveDb(db);
+                    loadAdminData(); // Muat ulang semua data admin setelah verifikasi
+                }
+            }
+            
+            // [REAL] Helper Format Rupiah
+            function formatRupiah(angka) {
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(angka || 0);
+            }
+            
+            // [REAL] Helper Mendapatkan Tanggal Hari Ini (format YYYY-MM-DD)
+            function getTodayDate() {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+
+            // 1. Logika Login Pasien
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault(); 
+                const username = usernameInput.value;
+                const phone = phoneInput.value;
+                if (username.trim() && phone.trim()) {
+                    fullNameDisplay.value = username;
+                    phoneDisplay.value = phone;
+                    showPage(formContainer);
+                } else {
+                    alert('Username dan Nomor HP tidak boleh kosong.');
+                }
+            });
+
+            // 2. Logika Formulir Pasien (TERHUBUNG KE LOCALSTORAGE)
+            patientForm.addEventListener('submit', (e) => {
+                e.preventDefault(); 
+                
+                const serviceRaw = document.getElementById('service-select').value;
+                if (!serviceRaw) {
+                    alert('Silakan pilih jenis pelayanan terlebih dahulu.');
+                    return;
+                }
+                
+                const serviceParts = serviceRaw.split('_');
+                const layanan = serviceParts[0].replace(/-/g, ' '); // Ganti '-' jadi spasi
+                const harga = serviceParts[1] ? parseInt(serviceParts[1], 10) : 0;
+                
+                const patientData = {
+                    id: 'appt_' + Date.now(), // ID unik untuk tiap janji temu
+                    nama: document.getElementById('full-name').value,
+                    phone: document.getElementById('phone-display').value,
+                    nik: document.getElementById('nik').value,
+                    alamat: document.getElementById('address').value,
+                    layanan: layanan,
+                    harga: harga,
+                    tglKunjungan: document.getElementById('visit-date').value,
+                    waktuKunjungan: document.getElementById('visit-time').value,
+                    status: "pending" // Status awal
+                };
+
+                addAppointment(patientData);
+                
+                alert('Data Janji Temu Berhasil Terkirim!\n\nData Anda telah terekam di sistem.');
+                
+                patientForm.reset();
+                usernameInput.value = patientData.nama;
+                phoneInput.value = patientData.phone;
+                showPage(loginContainer);
+            });
+
+            // 3. Logika Modal Harga
+            showServicesBtn.addEventListener('click', () => { modal.style.display = 'flex'; });
+            closeModalBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+            window.addEventListener('click', (e) => { if (e.target === modal) { modal.style.display = 'none'; } });
+
+            // 4. Logika Tampilkan/Sembunyikan Login Admin
+            showAdminLoginBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                adminErrorMsg.style.display = 'none'; 
+                showPage(adminLoginContainer);
+            });
+            
+            backToPatientLoginBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage(loginContainer);
+            });
+
+            // [AKTIF] Logika Tombol Logout
+            adminLogoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage(loginContainer);
+                adminUsernameInput.value = ''; 
+                adminPasswordInput.value = '';
+            });
+            
+            // 5. Logika Submit Login Admin (Simulasi)
+            adminLoginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const user = adminUsernameInput.value;
+                const pass = adminPasswordInput.value;
+
+                // --- KREDENSIAL ADMIN AKTIF ---
+                const ADMIN_USER = "admin";
+                const ADMIN_PASS = "@lhid@y@h12";
+                // -----------------------------
+
+                if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                    showPage(adminMockupContainer);
+                    adminPasswordInput.value = ''; 
+                    adminErrorMsg.style.display = 'none';
+                    
+                    loadAdminData(); // [PENTING] Muat data real
+                    
+                } else {
+                    adminErrorMsg.style.display = 'block';
+                }
+            });
+
+            // 6. [AKTIF] Event listener untuk tombol Verifikasi di tabel
+            tableBody.addEventListener('click', (e) => {
+                if (e.target && e.target.classList.contains('btn-verify')) {
+                    e.preventDefault();
+                    const id = e.target.getAttribute('data-id');
+                    if (confirm('Apakah Anda yakin ingin memverifikasi janji temu ini?')) {
+                        verifyAppointment(id);
+                    }
+                }
+            });
+
+            // 7. [AKTIF] Logika Tombol Print
+            printReportBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.print();
+            });
+
+            // 8. [AKTIF] Logika Bintang Animasi (dari dataaa.txt)
+            function createStars() {
+                const container = document.getElementById('starsContainer');
+                if (!container) return;
+                const starCount = 75; // Buat 75 bintang
+                
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    
+                    const size = Math.random() * 3 + 1; // Ukuran 1-4px
+                    star.style.width = size + 'px';
+                    star.style.height = size + 'px';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    
+                    star.style.animationDuration = (Math.random() * 3 + 2) + 's'; // Durasi 2-5s
+                    container.appendChild(star);
+                }
+            }
+            createStars(); // Panggil fungsi untuk membuat bintang
+            
+            // 9. [REAL] Fungsi Memuat Data Real ke Admin
+            function loadAdminData() {
+                const db = getDb();
+                
+                let totalPendapatan = 0;
+                let janjiHariIni = 0;
+                const today = getTodayDate();
+                const uniquePasien = new Set();
+                const verifiedData = []; 
+                const visitData = []; 
+
+                db.forEach(p => {
+                    uniquePasien.add(p.nik || p.phone);
+                    
+                    if (p.tglKunjungan === today) {
+                        janjiHariIni++;
+                    }
+                    
+                    if (p.status === "verified") {
+                        totalPendapatan += (p.harga || 0);
+                        verifiedData.push(p);
+                    }
+                    
+                    visitData.push(p);
+                });
+                
+                // Update Statistik Cards
+                document.getElementById('stat-revenue-value').textContent = formatRupiah(totalPendapatan);
+                document.getElementById('stat-patients-value').textContent = janjiHariIni;
+                document.getElementById('stat-orders-value').textContent = db.length;
+                document.getElementById('stat-satisfaction-value').textContent = uniquePasien.size;
+                
+                // Update Tabel Database Pasien
+                tableBody.innerHTML = ''; 
+                if (db.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #9ca3af;">Belum ada data janji temu...</td></tr>';
+                    return;
+                }
+                
+                db.sort((a, b) => new Date(b.tglKunjungan) - new Date(a.tglKunjungan));
+                
+                db.forEach(p => {
+                    const row = document.createElement('tr');
+                    const statusText = p.status === 'verified' ? '<span style="color: #4CAF50;">✅ Terverifikasi</span>' : '<span style="color: #E5C100;">⌛ Pending</span>';
+                    const actionButton = p.status === 'pending' 
+                        ? `<button class="btn-verify" data-id="${p.id}">Verifikasi</button>` 
+                        : 'Selesai';
+                    
+                    row.innerHTML = `
+                        <td>${p.nama || '-'}</td>
+                        <td>${p.phone || '-'}</td>
+                        <td>${p.tglKunjungan || '-'}</td>
+                        <td>${p.layanan || '-'}</td>
+                        <td>${formatRupiah(p.harga)}</td>
+                        <td>${statusText}</td>
+                        <td>${actionButton}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                if (typeof Chart !== 'undefined') {
+                    renderCharts(visitData, verifiedData); 
+                }
+            }
+            
+            // 10. [REAL] Fungsi untuk Menggambar Grafik
+            function renderCharts(visitData, verifiedData) {
+                Chart.defaults.color = '#f0f0f0';
+                Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.2)';
+
+                // --- Grafik Kunjungan REAL (Bar Chart) ---
+                const patientCtx = document.getElementById('patient-chart').getContext('2d');
+                
+                const weeklyVisits = [0, 0, 0, 0, 0, 0, 0]; // 0=Minggu, 1=Senin, ...
+                visitData.forEach(p => {
+                    const date = new Date(p.tglKunjungan + 'T00:00:00'); // Atasi timezone
+                    const dayOfWeek = date.getUTCDay();
+                    weeklyVisits[dayOfWeek]++;
+                });
+                const visitLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+                const visitChartData = [weeklyVisits[0], weeklyVisits[1], weeklyVisits[2], weeklyVisits[3], weeklyVisits[4], weeklyVisits[5], weeklyVisits[6]];
+
+                
+                if (patientChartInstance) patientChartInstance.destroy(); 
+                patientChartInstance = new Chart(patientCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: visitLabels,
+                        datasets: [{
+                            label: 'Jumlah Kunjungan (Real)',
+                            data: visitChartData, 
+                            backgroundColor: 'rgba(212, 175, 55, 0.6)', 
+                            borderColor: 'rgba(212, 175, 55, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        scales: { 
+                            y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, 
+                            x: { grid: { color: 'transparent' } } 
+                        } 
+                    }
+                });
+
+                // --- Grafik Pendapatan REAL (Line Chart) ---
+                const revenueCtx = document.getElementById('revenue-chart').getContext('2d');
+                
+                const monthlyRevenue = {};
+                verifiedData.forEach(p => {
+                    const month = p.tglKunjungan.substring(0, 7); // Format "YYYY-MM"
+                    if (!monthlyRevenue[month]) {
+                        monthlyRevenue[month] = 0;
+                    }
+                    monthlyRevenue[month] += p.harga;
+                });
+                
+                const revenueLabels = Object.keys(monthlyRevenue).sort();
+                const revenueChartData = revenueLabels.map(month => monthlyRevenue[month] / 1000000); // dalam Juta Rp
+                
+                if (revenueChartInstance) revenueChartInstance.destroy(); 
+                revenueChartInstance = new Chart(revenueCtx, {
+                    type: 'line',
+                    data: {
+                        labels: revenueLabels,
+                        datasets: [{
+                            label: 'Pendapatan (Juta Rp / Real)',
+                            data: revenueChartData, 
+                            fill: true,
+                            backgroundColor: 'rgba(76, 175, 80, 0.3)', 
+                            borderColor: 'rgba(76, 175, 80, 1)', 
+                            tension: 0.1
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false, 
+                        scales: { 
+                            y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, 
+                            x: { grid: { color: 'transparent' } } 
+                        } 
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
